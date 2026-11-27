@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-04-13:56+0000\n"
-"PO-Revision-Date: 2025-08-08 21:22+0000\n"
+"PO-Revision-Date: 2026-11-27 10:38+0000\n"
 "Last-Translator: tygyh <jonis9898@hotmail.com>\n"
 "Language-Team: none\n"
 "Language: sv\n"
@@ -12,7 +12,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 4.12.2\n"
+"X-Generator: Weblate 4.18.2\n"
 
 #: game/g_healing_revision.msg:1
 msgid "Disabilities healed."
@@ -64,11 +64,11 @@ msgstr "Död. För sent för att hjälpa den här."
 
 #: game/g_healing_revision.msg:13
 msgid "That's beyond first aid."
-msgstr ""
+msgstr "Det går utöver första hjälpen."
 
 #: game/g_item_charges.msg:1
 msgid "The Super Tool Kit wears out."
-msgstr ""
+msgstr "Superverktygssatsen slits ut."
 
 #: game/g_level5.msg:1
 msgid "You receive 9500 experience points, because you're a cheating little bastard."
