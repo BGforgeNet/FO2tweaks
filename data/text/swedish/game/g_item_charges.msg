@@ -1,1 +1,1 @@
-{1}{}{The Super Tool Kit wears out.}
+{1}{}{Superverktygssatsen slits ut.}
