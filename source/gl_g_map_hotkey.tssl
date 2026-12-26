@@ -1,10 +1,16 @@
-import { cur_map_index, dude_obj, float_msg, ndebug, world_map } from "folib";
+import { cur_map_index, dude_obj, float_msg, global_var, ndebug, tile_contains_pid_obj, world_map } from "folib";
 import { dude_has_car } from "folib/rpu/command";
-import { MAP_MODOC_DOWNTHESHITTER } from "folib/rpu/maps";
-import { SCRIPT_MISHTRKS, shitter_has_blown } from "folib/rpu/modoc";
+import { GVAR_CAR_PLACED_TILE, GVAR_NEW_RENO_FLAG_3, GVAR_NEW_RENO_STOLEN_CAR } from "folib/rpu/global";
 import {
-    add_extra_msg_file, car_give_to_party, DIK_0, DIK_T, FLOAT_MSG_NORMAL, game_loaded, get_game_mode, get_script,
-    get_sfall_arg, HOOK_KEYPRESS, in_world_map, list_as_array, LIST_SCENERY, message_str_game, register_hook_proc, tap_key
+    AREA_ARROYO, AREA_CAR_OUTTA_GAS, AREA_DEN_SLAVE_RUN, AREA_NEW_RENO, AREA_RND_DESERT,
+    MAP_MODOC_DOWNTHESHITTER,
+} from "folib/rpu/maps";
+import { SCRIPT_MISHTRKS, shitter_has_blown } from "folib/rpu/modoc";
+import { PID_DRIVABLE_CAR } from "folib/rpu/scenepid";
+import {
+    add_extra_msg_file, bit_27, car_current_town, car_give_to_party, car_out_of_fuel,
+    DIK_0, DIK_T, FLOAT_MSG_NORMAL, game_loaded, get_game_mode, get_script, get_sfall_arg, HOOK_KEYPRESS,
+    in_world_map, list_as_array, LIST_SCENERY, map_get_load_area, message_str_game, register_hook_proc, tap_key
 } from "folib/sfall";
 import { fo2tweaks_string, sec_main } from "./fo2tweaks";
 import { char_to_dik } from "./fo2tweaks/keys";
@@ -12,6 +18,7 @@ import { char_to_dik } from "./fo2tweaks/keys";
 const SCRIPT_REALNAME = "gl_g_map_hotkey";
 const set_worldmap_key = "worldmap_key";
 const set_townmap_key = "townmap_key";
+const stolen_car_stolen = 1;
 
 let worldmap_key: number;
 let townmap_key: number;
@@ -38,40 +45,54 @@ function blowing_shitter(): boolean {
     }
 }
 
+function can_leave_in_car(): boolean {
+    if (!dude_has_car() || car_out_of_fuel()) return false;
+    if (global_var(GVAR_NEW_RENO_STOLEN_CAR) == stolen_car_stolen) return false;
+
+    const car_area = car_current_town();
+    // New Reno sets bit 27 while the theft is pending.
+    if (car_area == AREA_NEW_RENO && (global_var(GVAR_NEW_RENO_FLAG_3) & bit_27) != 0) return false;
+
+    // The regular UPU/RPU area slots precede the random encounter areas.
+    const area = map_get_load_area();
+    if (area == car_area && area >= AREA_ARROYO && area < AREA_RND_DESERT
+        && area != AREA_CAR_OUTTA_GAS && area != AREA_DEN_SLAVE_RUN) return true;
+
+    // Encounter exits look for the actual car at its recorded parking tile on any elevation.
+    const tile = global_var(GVAR_CAR_PLACED_TILE);
+    return tile > 0 && (tile_contains_pid_obj(tile, 0, PID_DRIVABLE_CAR) != 0
+        || tile_contains_pid_obj(tile, 1, PID_DRIVABLE_CAR) != 0
+        || tile_contains_pid_obj(tile, 2, PID_DRIVABLE_CAR) != 0);
+}
+
 function keypress_handler() {
     const pressed = get_sfall_arg() as number;
     const key = get_sfall_arg() as number;
     if (!pressed) return; // released
 
+    const opens_town_map = townmap_key != 0 && key == townmap_key;
+    const opens_world_map = worldmap_key != 0 && key == worldmap_key;
+    if (!opens_town_map && !opens_world_map) return;
+
     // allow to use the same town map key on world map
-    if (townmap_key && key == townmap_key && in_world_map()) {
+    if (opens_town_map && in_world_map()) {
         ndebug("town key pressed, mode worldmap - calling town map");
         tap_key(DIK_T);
         return;
     }
 
     if (get_game_mode()) return; // some other windows open, pass
+    if (blowing_shitter()) return;
 
-    if (worldmap_key && key == worldmap_key) {
-        if (blowing_shitter()) return;
-        ndebug("key pressed, mode valid - calling world map");
-        if (dude_has_car()) {
-            car_give_to_party();
-        } else {
-            world_map();
-        }
+    ndebug("key pressed, mode valid - calling world map");
+    if (can_leave_in_car()) {
+        // Request the car transition directly so the next encounter is entered normally.
+        car_give_to_party();
+    } else {
+        world_map();
     }
 
-    if (townmap_key && key == townmap_key) {
-        if (blowing_shitter()) return;
-        ndebug("key pressed, mode valid - calling town map");
-        if (dude_has_car()) {
-            car_give_to_party();
-        } else {
-            world_map();
-        }
-        tap_key(DIK_T);
-    }
+    if (opens_town_map) tap_key(DIK_T);
 }
 
 function start() {
