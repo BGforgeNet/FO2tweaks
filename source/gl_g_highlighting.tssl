@@ -1,7 +1,7 @@
 import {
     display_msg,
     dude_obj, elevation,
-    message_str, ndebug,
+    ndebug,
     obj_carrying_pid_obj,
     obj_is_locked, obj_is_open,
     obj_pid,
@@ -26,13 +26,14 @@ import {
     CURSOR_TARGETING, DIALOG, DIALOGVIEW, ESCMENU,
     fix_array,
     FLAG_NOBLOCK, FLAG_NOHIGHLIGHT,
-    game_loaded, get_cursor_mode, get_flags, get_game_mode, get_outline,
+    game_loaded, GAME_MSG_MISC, get_cursor_mode, get_flags, get_game_mode, get_outline,
     get_proto_data, get_sfall_arg, get_weapon_ammo_count,
     HELP, HEROWIN, HOOK_KEYPRESS,
     intface_redraw,
     INTFACELOOT,
     is_in_array, list_as_array,
     LIST_CRITTERS, LIST_GROUNDITEMS, LIST_SCENERY, LOADGAME,
+    message_str_game,
     obj_blocking_line,
     OPTIONS, OUTLINE_NONE,
     outlined_object, party_member_list_critters,
@@ -67,6 +68,9 @@ const set_highlight_skip_empty = "skip_empty";
 const set_highlight_skip_items = "skip_items";
 const set_highlight_traps = "traps";
 const set_highlight_transitions = "transitions";
+
+const msg_no_scanner = 17;
+const msg_scanner_out_of_charge = 18;
 
 // Sonora trap PIDs
 const PID_TRAP_SONORA_VISIBLE = 33554435;
@@ -291,14 +295,14 @@ function keypress_handler() {
         if (motion_scanner) {
             const scanner = obj_carrying_pid_obj(dude_obj, PID_MOTION_SENSOR);
             if (!scanner) {
-                display_msg(message_str(101, 17));
+                display_msg(message_str_game(GAME_MSG_MISC, msg_no_scanner));
                 return;
             }
 
             if (motion_scanner >= 2) {
                 const charges = get_weapon_ammo_count(scanner);
                 if (!(charges > 0)) {
-                    display_msg(message_str(101, 18));
+                    display_msg(message_str_game(GAME_MSG_MISC, msg_scanner_out_of_charge));
                     return;
                 }
                 set_weapon_ammo_count(scanner, charges - 1);
