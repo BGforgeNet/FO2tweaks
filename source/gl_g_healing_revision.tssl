@@ -14,9 +14,11 @@ import {
     critter_skill_level,
     dude_name,
     FLOAT_MSG_WHITE,
+    GAME_MSG_PROTO,
     game_loaded, get_sfall_arg,
     HOOK_RESTTIMER, HOOK_USESKILL,
     in_world_map, intface_redraw, party_member_list_critters,
+    message_str_game,
     PERK_living_anatomy_perk,
     register_hook_proc, set_global_script_repeat, set_global_script_type,
     set_sfall_return,
@@ -24,8 +26,8 @@ import {
 } from "folib/sfall";
 import { fo2tweaks_setting, sec_main } from "./fo2tweaks";
 import {
-    display_mymsg, doctor_used_today, fa_used_today, healing_init, is_healthy,
-    msg_living_anatomy, msg_living_anatomy_2, msg_not_in_combat, mymsg,
+    doctor_used_today, fa_used_today, healing_init, is_healthy,
+    msg_living_anatomy, msg_living_anatomy_2, mymsg,
     update_heal_arrays, use_doctor, use_first_aid, use_skill,
 } from "./fo2tweaks/healing";
 
@@ -35,6 +37,7 @@ const set_healing_revision = "healing_revision";
 const sec_healing_revision = "healing_revision";
 
 const set_healing_living_anatomy_min_doctor = "living_anatomy_min_doctor";
+const msg_not_in_combat = message_str_game(GAME_MSG_PROTO, 902);
 
 let enabled: number;
 let living_anatomy_min_doctor: number;
@@ -49,7 +52,7 @@ function healing_handler(): void {
     if (enabled == 1 && (skill == SKILL.FIRST_AID || skill == SKILL.DOCTOR)) {
         set_sfall_return(0); // override
         if (combat_is_initialized) {
-            display_mymsg(msg_not_in_combat);
+            display_msg(msg_not_in_combat);
         } else {
             use_skill(user, target, skill, skill_bonus);
         }

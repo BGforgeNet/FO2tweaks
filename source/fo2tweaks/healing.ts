@@ -26,7 +26,7 @@ import {
     is_critter_dead, is_in_array, load_create_array,
     message_str_game, mstr_skill, parse_str_2,
     PERK_healer,
-    set_sfall_global, sprintf,
+    set_sfall_global, sprintf, string_format3,
     STAT, TRAIT_PERK,
 } from "folib/sfall";
 import { get_party_skill_level, in_party } from "../fo2tweaks";
@@ -45,21 +45,25 @@ const fa_used_array = "g_fa_used";
 
 const doctor_skill_name = 107;
 const fa_skill_name = 106;
+const skill_msg_healed = 500;
+const skill_msg_player_healthy = 501;
+const skill_msg_other_healthy = 502;
+const skill_msg_failed = 503;
+const skill_msg_dead = 512;
+const skill_msg_dead_companion = 513;
+const skill_msg_low_doctor = 600;
 
 const msg_file = "g_healing_revision.msg";
 const msg_heal_disabilities = 1;
 const msg_fail_disabilities = 2;
-export const msg_not_in_combat = 3;
-const msg_no_chance = 4;
-const msg_healthy = 5;
 const msg_already_used = 6;
-const msg_fail = 7;
 export const msg_living_anatomy = 8;
 export const msg_living_anatomy_2 = 9;
 const msg_got_xp = 10;
-const msg_healed_for = 11;
-const msg_dead = 12;
 const msg_fa_disabilities = 13;
+const msg_healed_by = 14;
+const msg_failed_by = 15;
+const msg_low_doctor_companion = 16;
 
 let doctor_used: SfallList<number>;
 let fa_used: SfallList<number>;
@@ -86,13 +90,6 @@ export function mymsg(x: number): string {
 }
 
 /**
- * Displays message `x` from **game** message file `msg`
- */
-export function display_mymsg(x: number): void {
-    display_msg(mymsg(x));
-}
-
-/**
  * The player and party members act for the player: the engine hands the player's Skilldex heal to the companion best
  * at the skill.
  */
@@ -103,12 +100,9 @@ function is_player_side(user: CritterPtr): boolean {
 /**
  * The player's side heals with the party's best skill; any other critter with its own.
  */
-function user_skill(user: CritterPtr, skill: SKILL): number {
-    if (is_player_side(user)) {
-        const best: [CritterPtr, number] = get_party_skill_level(skill); // SSL cannot index a call result
-        return best[1];
-    }
-    return critter_skill_level(user, skill);
+function treatment_skill(user: CritterPtr, skill: SKILL): [CritterPtr, number] {
+    if (is_player_side(user)) return get_party_skill_level(skill);
+    return [user, critter_skill_level(user, skill)];
 }
 
 /**
@@ -116,6 +110,34 @@ function user_skill(user: CritterPtr, skill: SKILL): number {
  */
 function tell(user: CritterPtr, text: string): void {
     if (is_player_side(user)) display_msg(text);
+}
+
+function tell_dead(user: CritterPtr): void {
+    tell(user, mstr_skill(user == dude_obj ? skill_msg_dead : skill_msg_dead_companion));
+}
+
+function tell_healthy(user: CritterPtr, target: CritterPtr): void {
+    if (target == dude_obj) {
+        tell(user, mstr_skill(skill_msg_player_healthy));
+    } else {
+        tell(user, sprintf(mstr_skill(skill_msg_other_healthy), obj_name(target)));
+    }
+}
+
+function tell_healed(user: CritterPtr, healer: CritterPtr, target: CritterPtr, hp: number): void {
+    if (healer == dude_obj && target == dude_obj) {
+        tell(user, sprintf(mstr_skill(skill_msg_healed), hp));
+    } else {
+        tell(user, string_format3(mymsg(msg_healed_by), obj_name(healer), obj_name(target), hp));
+    }
+}
+
+function tell_failed(user: CritterPtr, healer: CritterPtr, target: CritterPtr): void {
+    if (healer == dude_obj) {
+        tell(user, mstr_skill(skill_msg_failed));
+    } else {
+        tell(user, parse_str_2(mymsg(msg_failed_by), obj_name(healer), obj_name(target)));
+    }
 }
 
 /**
@@ -127,7 +149,13 @@ function heal_disabilities(user: CritterPtr, target: CritterPtr, effective_skill
     ndebug("chance " + chance + " eff. skill " + effective_skill + " min. doctor " + doctor_min);
     if (chance < 1) {
         // Rest and travel retry every party member at each heal: the refusal only answers an explicit treatment.
-        if (interactive) tell(user, mymsg(msg_no_chance));
+        if (interactive) {
+            if (user == dude_obj) {
+                tell(user, mstr_skill(skill_msg_low_doctor));
+            } else {
+                tell(user, sprintf(mymsg(msg_low_doctor_companion), obj_name(user)));
+            }
+        }
         return false;
     }
     const r = random(1, 100);
@@ -198,8 +226,12 @@ export function fa_used_today(target: CritterPtr): boolean {
  * @returns true if a treatment was attempted, whatever its outcome; false if it was refused
  */
 export function use_doctor(user: CritterPtr, target: CritterPtr, skill_bonus: number, interactive: boolean = true): boolean {
-    const doctor_level = user_skill(user, SKILL.DOCTOR);
-    const fa_level = user_skill(user, SKILL.FIRST_AID);
+    const doctor = treatment_skill(user, SKILL.DOCTOR);
+    const first_aid = treatment_skill(user, SKILL.FIRST_AID);
+    const doctor_level = doctor[1];
+    const fa_level = first_aid[1];
+    // Rest and travel use the party's best skill. Keep the treatment user for perk and XP rules.
+    const healer = interactive ? user : doctor[0];
     const effective_doctor = doctor_level + skill_bonus;
     let attempted = false;
 
@@ -207,11 +239,11 @@ export function use_doctor(user: CritterPtr, target: CritterPtr, skill_bonus: nu
 
     if (interactive) {
         if (is_critter_dead(target)) {
-            tell(user, mymsg(msg_dead));
+            tell_dead(user);
             return false;
         }
         if (is_healthy(target)) { // healthy, nothing to do
-            tell(user, obj_name(target) + mymsg(msg_healthy));
+            tell_healthy(user, target);
             return false;
         } else {
             if (doctor_used_today(target)) {
@@ -234,10 +266,10 @@ export function use_doctor(user: CritterPtr, target: CritterPtr, skill_bonus: nu
         attempted = true;
 
         if (hp < 1) {
-            tell(user, mymsg(msg_fail));
+            tell_failed(user, healer, target);
         } else {
             critter_heal(target, hp);
-            tell(user, parse_str_2(mymsg(msg_healed_for), obj_name(target), hp));
+            tell_healed(user, healer, target, hp);
             if (is_player_side(user)) grant_xp(hp, SKILL.DOCTOR);
         }
     }
@@ -254,18 +286,20 @@ export function use_doctor(user: CritterPtr, target: CritterPtr, skill_bonus: nu
  * @returns true if a treatment was attempted, whatever its outcome; false if it was refused
  */
 export function use_first_aid(user: CritterPtr, target: CritterPtr, skill_bonus: number, interactive: boolean = true): boolean {
-    const fa_level = user_skill(user, SKILL.FIRST_AID);
+    const first_aid = treatment_skill(user, SKILL.FIRST_AID);
+    const fa_level = first_aid[1];
+    const healer = interactive ? user : first_aid[0];
     const effective_fa = fa_level + skill_bonus;
     ndebug("fa level " + fa_level + ", skill bonus " + skill_bonus + ", effective " + effective_fa);
     ndebug("userfa " + user + " target " + target);
 
     if (interactive) {
         if (is_critter_dead(target)) {
-            tell(user, mymsg(msg_dead));
+            tell_dead(user);
             return false;
         }
         if (is_healthy(target)) { // healthy, nothing to do
-            tell(user, obj_name(target) + mymsg(msg_healthy));
+            tell_healthy(user, target);
             return false;
         } else {
             if (fa_used_today(target)) {
@@ -291,11 +325,11 @@ export function use_first_aid(user: CritterPtr, target: CritterPtr, skill_bonus:
 
     if (is_player_side(user)) game_time_advance(game_ticks(1800));
     if (hp < 1) {
-        tell(user, mymsg(msg_fail));
+        tell_failed(user, healer, target);
         return true;
     }
     critter_heal(target, hp);
-    tell(user, parse_str_2(mymsg(msg_healed_for), obj_name(target), hp));
+    tell_healed(user, healer, target, hp);
     if (is_player_side(user)) grant_xp(hp, SKILL.FIRST_AID);
     return true;
 }
