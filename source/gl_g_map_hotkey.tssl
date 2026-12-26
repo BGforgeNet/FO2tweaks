@@ -1,16 +1,19 @@
-import { cur_map_index, dude_obj, float_msg, global_var, ndebug, tile_contains_pid_obj, world_map } from "folib";
+import {
+    cur_map_index, dude_obj, Elevation, float_msg, global_var, ndebug, ObjectPtr, set_global_var,
+    tile_contains_pid_obj, use_obj, world_map
+} from "folib";
 import { dude_has_car } from "folib/rpu/command";
 import { GVAR_CAR_PLACED_TILE, GVAR_NEW_RENO_FLAG_3, GVAR_NEW_RENO_STOLEN_CAR } from "folib/rpu/global";
 import {
     AREA_ARROYO, AREA_CAR_OUTTA_GAS, AREA_DEN_SLAVE_RUN, AREA_NEW_RENO, AREA_RND_DESERT,
-    MAP_MODOC_DOWNTHESHITTER,
+    MAP_MODOC_DOWNTHESHITTER, MAP_NEW_RENO_1,
 } from "folib/rpu/maps";
 import { SCRIPT_MISHTRKS, shitter_has_blown } from "folib/rpu/modoc";
 import { PID_DRIVABLE_CAR } from "folib/rpu/scenepid";
 import {
     add_extra_msg_file, bit_27, car_current_town, car_give_to_party, car_out_of_fuel,
     DIK_0, DIK_T, FLOAT_MSG_NORMAL, game_loaded, get_game_mode, get_script, get_sfall_arg, HOOK_KEYPRESS,
-    in_world_map, list_as_array, LIST_SCENERY, map_get_load_area, message_str_game, register_hook_proc, tap_key
+    in_world_map, list_as_array, LIST_SCENERY, map_get_load_area, message_str_game, register_hook_proc, set_self, tap_key
 } from "folib/sfall";
 import { fo2tweaks_string, sec_main } from "./fo2tweaks";
 import { char_to_dik } from "./fo2tweaks/keys";
@@ -45,7 +48,18 @@ function blowing_shitter(): boolean {
     }
 }
 
-function can_leave_in_car(): boolean {
+function parked_car_on_map(): ObjectPtr {
+    const tile = global_var(GVAR_CAR_PLACED_TILE);
+    if (tile > 0) {
+        for (let car_elevation = 0; car_elevation <= 2; car_elevation++) {
+            const car = tile_contains_pid_obj(tile, car_elevation as Elevation, PID_DRIVABLE_CAR);
+            if (car != 0) return car;
+        }
+    }
+    return 0 as ObjectPtr;
+}
+
+function can_leave_in_car(car: ObjectPtr): boolean {
     if (!dude_has_car() || car_out_of_fuel()) return false;
     if (global_var(GVAR_NEW_RENO_STOLEN_CAR) == stolen_car_stolen) return false;
 
@@ -58,11 +72,27 @@ function can_leave_in_car(): boolean {
     if (area == car_area && area >= AREA_ARROYO && area < AREA_RND_DESERT
         && area != AREA_CAR_OUTTA_GAS && area != AREA_DEN_SLAVE_RUN) return true;
 
-    // Encounter exits look for the actual car at its recorded parking tile on any elevation.
-    const tile = global_var(GVAR_CAR_PLACED_TILE);
-    return tile > 0 && (tile_contains_pid_obj(tile, 0, PID_DRIVABLE_CAR) != 0
-        || tile_contains_pid_obj(tile, 1, PID_DRIVABLE_CAR) != 0
-        || tile_contains_pid_obj(tile, 2, PID_DRIVABLE_CAR) != 0);
+    // Encounters and other maps require the car at its recorded parking tile.
+    return car != 0;
+}
+
+function leave_in_car(car: ObjectPtr): boolean {
+    if (cur_map_index == MAP_NEW_RENO_1 && car != 0) {
+        // The car script records that the party drove away, which prevents the theft from starting.
+        // Use the scenery directly to keep the transition synchronous for the town map key.
+        // The global script needs to set the object context twice for use_obj.
+        set_self(car);
+        set_self(car);
+        use_obj(car);
+        set_self(0 as ObjectPtr);
+        return global_var(GVAR_CAR_PLACED_TILE) == -1;
+    }
+
+    // Match normal car use so the next map can place the car at a new tile.
+    set_global_var(GVAR_CAR_PLACED_TILE, 0);
+    car_give_to_party();
+    set_global_var(GVAR_CAR_PLACED_TILE, -1);
+    return true;
 }
 
 function keypress_handler() {
@@ -85,9 +115,9 @@ function keypress_handler() {
     if (blowing_shitter()) return;
 
     ndebug("key pressed, mode valid - calling world map");
-    if (can_leave_in_car()) {
-        // Request the car transition directly so the next encounter is entered normally.
-        car_give_to_party();
+    const car = parked_car_on_map();
+    if (can_leave_in_car(car)) {
+        if (!leave_in_car(car)) return;
     } else {
         world_map();
     }
