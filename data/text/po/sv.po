@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-04-13:56+0000\n"
+"POT-Creation-Date: 2026-12-26-14:22+0000\n"
 "PO-Revision-Date: 2026-11-27 10:38+0000\n"
 "Last-Translator: tygyh <jonis9898@hotmail.com>\n"
 "Language-Team: none\n"
@@ -22,25 +22,9 @@ msgstr "Handikapp läkte."
 msgid "Failed to heal disabilities."
 msgstr "Misslyckades att läka handikapp."
 
-#: game/g_healing_revision.msg:3
-msgid "You can't do this in combat."
-msgstr "Du kan inte göra detta i strid."
-
-#: game/g_healing_revision.msg:4
-msgid "You don't think there's any chance you could heal this."
-msgstr "Du tror inte att det finns någon chans att du skulle kunna läka detta."
-
-#: game/g_healing_revision.msg:5
-msgid " is already healthy."
-msgstr " är redan hälsosam."
-
 #: game/g_healing_revision.msg:6
 msgid "%1% has already been healed with %2% skill today. Try tomorrow."
 msgstr "%1% har redan blivit läkt med %2% fädigheten idag. Försök igen imorgon."
-
-#: game/g_healing_revision.msg:7
-msgid "You fail to do any healing."
-msgstr "Du lyckas inte läka något."
 
 #: game/g_healing_revision.msg:8
 msgid "Wow, now I really know how to hurt 'em!"
@@ -54,17 +38,23 @@ msgstr "has uppnått Levande Anatomi-förmånen."
 msgid "You receive %1% experience for successful use of %2% skill."
 msgstr "Du får %1% erfarenhet för att du lyckas använda din %2% färdighet."
 
-#: game/g_healing_revision.msg:11
-msgid "%1% healed for %2% HP."
-msgstr "%1% läkte %2% HP."
-
-#: game/g_healing_revision.msg:12
-msgid "Dead. Too late to help this one."
-msgstr "Död. För sent för att hjälpa den här."
-
 #: game/g_healing_revision.msg:13
 msgid "That's beyond first aid."
 msgstr "Det går utöver första hjälpen."
+
+#: game/g_healing_revision.msg:14
+#, fuzzy
+#| msgid "%1% healed for %2% HP."
+msgid "%s heals %s for %d HP."
+msgstr "%1% läkte %2% HP."
+
+#: game/g_healing_revision.msg:15
+msgid "%1% fails to heal %2%."
+msgstr ""
+
+#: game/g_healing_revision.msg:16
+msgid "%s isn't skilled enough to heal crippling injuries."
+msgstr ""
 
 #: game/g_item_charges.msg:1
 msgid "The Super Tool Kit wears out."
@@ -77,3 +67,18 @@ msgstr "Du får 9500 enfarenhetspoäng, eftersom du är en fuskande liten jävel
 #: game/g_map_hotkey.msg:1
 msgid "Nah... I think I'm gonna take the ladder."
 msgstr "Nä… Jag tror att jag tänker ta stegen."
+
+#~ msgid "You can't do this in combat."
+#~ msgstr "Du kan inte göra detta i strid."
+
+#~ msgid "You don't think there's any chance you could heal this."
+#~ msgstr "Du tror inte att det finns någon chans att du skulle kunna läka detta."
+
+#~ msgid " is already healthy."
+#~ msgstr " är redan hälsosam."
+
+#~ msgid "You fail to do any healing."
+#~ msgstr "Du lyckas inte läka något."
+
+#~ msgid "Dead. Too late to help this one."
+#~ msgstr "Död. För sent för att hjälpa den här."

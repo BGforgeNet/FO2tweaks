@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Korean (Fallout)\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-04-13:56+0000\n"
+"POT-Creation-Date: 2026-12-26-14:22+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: Korean <https://hive.bgforge.net/projects/fallout/fo2tweaks/ko/>\n"
@@ -22,24 +22,8 @@ msgstr ""
 msgid "Failed to heal disabilities."
 msgstr ""
 
-#: game/g_healing_revision.msg:3
-msgid "You can't do this in combat."
-msgstr ""
-
-#: game/g_healing_revision.msg:4
-msgid "You don't think there's any chance you could heal this."
-msgstr ""
-
-#: game/g_healing_revision.msg:5
-msgid " is already healthy."
-msgstr ""
-
 #: game/g_healing_revision.msg:6
 msgid "%1% has already been healed with %2% skill today. Try tomorrow."
-msgstr ""
-
-#: game/g_healing_revision.msg:7
-msgid "You fail to do any healing."
 msgstr ""
 
 #: game/g_healing_revision.msg:8
@@ -54,16 +38,20 @@ msgstr ""
 msgid "You receive %1% experience for successful use of %2% skill."
 msgstr ""
 
-#: game/g_healing_revision.msg:11
-msgid "%1% healed for %2% HP."
-msgstr ""
-
-#: game/g_healing_revision.msg:12
-msgid "Dead. Too late to help this one."
-msgstr ""
-
 #: game/g_healing_revision.msg:13
 msgid "That's beyond first aid."
+msgstr ""
+
+#: game/g_healing_revision.msg:14
+msgid "%s heals %s for %d HP."
+msgstr ""
+
+#: game/g_healing_revision.msg:15
+msgid "%1% fails to heal %2%."
+msgstr ""
+
+#: game/g_healing_revision.msg:16
+msgid "%s isn't skilled enough to heal crippling injuries."
 msgstr ""
 
 #: game/g_item_charges.msg:1
