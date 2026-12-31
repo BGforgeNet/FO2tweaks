@@ -3,15 +3,15 @@ import {
     tile_contains_pid_obj, use_obj, world_map
 } from "folib";
 import { dude_has_car } from "folib/rpu/command";
-import { GVAR_CAR_PLACED_TILE, GVAR_NEW_RENO_FLAG_3, GVAR_NEW_RENO_STOLEN_CAR } from "folib/rpu/global";
+import { GVAR_CAR_PLACED_TILE, GVAR_DEN_FLAG_3, GVAR_NEW_RENO_FLAG_3, GVAR_NEW_RENO_STOLEN_CAR } from "folib/rpu/global";
 import {
     AREA_ARROYO, AREA_CAR_OUTTA_GAS, AREA_DEN_SLAVE_RUN, AREA_NEW_RENO, AREA_RND_DESERT,
-    MAP_MODOC_DOWNTHESHITTER, MAP_NEW_RENO_1,
+    MAP_MODOC_DOWNTHESHITTER,
 } from "folib/rpu/maps";
 import { SCRIPT_MISHTRKS, shitter_has_blown } from "folib/rpu/modoc";
 import { PID_DRIVABLE_CAR } from "folib/rpu/scenepid";
 import {
-    add_extra_msg_file, bit_27, car_current_town, car_give_to_party, car_out_of_fuel,
+    add_extra_msg_file, bit_16, bit_27, car_current_town, car_give_to_party, car_out_of_fuel,
     DIK_0, DIK_T, FLOAT_MSG_NORMAL, game_loaded, get_game_mode, get_script, get_sfall_arg, HOOK_KEYPRESS,
     in_world_map, list_as_array, LIST_SCENERY, map_get_load_area, message_str_game, register_hook_proc, set_self, tap_key
 } from "folib/sfall";
@@ -67,19 +67,24 @@ function can_leave_in_car(car: ObjectPtr): boolean {
     // New Reno sets bit 27 while the theft is pending.
     if (car_area == AREA_NEW_RENO && (global_var(GVAR_NEW_RENO_FLAG_3) & bit_27) != 0) return false;
 
+    // Encounters and other maps require the car at its recorded parking tile.
+    if (car != 0) return true;
+
+    // From another map of the car's town, only a car already driven once by its script: its first use adds the trunk
+    // to the party (Den sets bit 16 then), which leaving without the car's script would skip.
+    if ((global_var(GVAR_DEN_FLAG_3) & bit_16) == 0) return false;
+
     // The regular UPU/RPU area slots precede the random encounter areas.
     const area = map_get_load_area();
-    if (area == car_area && area >= AREA_ARROYO && area < AREA_RND_DESERT
-        && area != AREA_CAR_OUTTA_GAS && area != AREA_DEN_SLAVE_RUN) return true;
-
-    // Encounters and other maps require the car at its recorded parking tile.
-    return car != 0;
+    return area == car_area && area >= AREA_ARROYO && area < AREA_RND_DESERT
+        && area != AREA_CAR_OUTTA_GAS && area != AREA_DEN_SLAVE_RUN;
 }
 
 function leave_in_car(car: ObjectPtr): boolean {
-    if (cur_map_index == MAP_NEW_RENO_1 && car != 0) {
-        // The car script records that the party drove away, which prevents the theft from starting.
-        // Use the scenery directly to keep the transition synchronous for the town map key.
+    if (car != 0) {
+        // The car's script runs the whole departure: the trunk, the Den and Pip-Boy flags, and on New Reno 1 the record
+        // that the party drove away, which prevents the theft. Use the scenery directly to keep the transition
+        // synchronous for the town map key.
         // The global script needs to set the object context twice for use_obj.
         set_self(car);
         set_self(car);
@@ -88,7 +93,7 @@ function leave_in_car(car: ObjectPtr): boolean {
         return global_var(GVAR_CAR_PLACED_TILE) == -1;
     }
 
-    // Match normal car use so the next map can place the car at a new tile.
+    // The car is on another map. Match its script's sequence so the next map can place the car at a new tile.
     set_global_var(GVAR_CAR_PLACED_TILE, 0);
     car_give_to_party();
     set_global_var(GVAR_CAR_PLACED_TILE, -1);
