@@ -5,7 +5,7 @@
 - Healing revision: treatment messages name who heals, using the game's own messages where they fit. The Healer perk only adds when the player's own skill is used.
 - The Motion Scanner warnings from the highlight key [show](https://github.com/BGforgeNet/FO2tweaks/issues/131) the game's messages instead of "Error".
 - Map hotkey:
-  - Leaves in the car only when it is parked on the current map, or on another map of the town it is parked in. Otherwise, the party leaves on foot, and the car stays where it is.
+  - Leaves in the car only when it is parked on the current map, or the current map is another entrance of its town, outside Arroyo. Otherwise, the party leaves on foot, and the car stays where it is.
   - Leaves on foot when the car is out of fuel, stolen, or about to be stolen in New Reno.
   - Leaving New Reno in the car no longer gets the car stolen.
   - Leaving in the car no longer leaves the trunk behind, or the car missing from the next map.

@@ -74,9 +74,10 @@ function can_leave_in_car(car: ObjectPtr): boolean {
     // to the party (Den sets bit 16 then), which leaving without the car's script would skip.
     if ((global_var(GVAR_DEN_FLAG_3) & bit_16) == 0) return false;
 
-    // The regular UPU/RPU area slots precede the random encounter areas.
+    // The regular UPU/RPU area slots precede the random encounter areas. The engine reports 0, Arroyo's slot, for a
+    // map that is no town's entrance (Den Residential), so Arroyo cannot be told apart and is left out.
     const area = map_get_load_area();
-    return area == car_area && area >= AREA_ARROYO && area < AREA_RND_DESERT
+    return area == car_area && area > AREA_ARROYO && area < AREA_RND_DESERT
         && area != AREA_CAR_OUTTA_GAS && area != AREA_DEN_SLAVE_RUN;
 }
 
