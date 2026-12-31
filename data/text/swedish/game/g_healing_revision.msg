@@ -5,6 +5,6 @@
 {9}{}{has uppnått Levande Anatomi-förmånen.}
 {10}{}{Du får %1% erfarenhet för att du lyckas använda din %2% färdighet.}
 {13}{}{Det går utöver första hjälpen.}
-{14}{}{%s heals %s for %d HP.}
-{15}{}{%1% fails to heal %2%.}
-{16}{}{%s isn't skilled enough to heal crippling injuries.}
+{14}{}{%s läkte %s %d HP.}
+{15}{}{%1% lyckas inte läka %2%.}
+{16}{}{%s har inte tillräcklig kompetens för att behandla allvarliga skador.}
