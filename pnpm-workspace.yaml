@@ -4,5 +4,7 @@ allowBuilds:
 minimumReleaseAgeExclude:
   - folib
   - "@bgforge/*"
+  # Dependabot's bump (#133), merged inside the window; pinned to that version so later releases wait again.
+  - "@isaacs/nonrecursive-glob-match@1.1.14"
 onlyBuiltDependencies:
   - esbuild
