@@ -91,7 +91,7 @@ export function mymsg(x: number): string {
 
 /**
  * The player and party members act for the player: the engine hands the player's Skilldex heal to the companion best
- * at the skill.
+ * at the skill, when it is also that companion's own best skill.
  */
 function is_player_side(user: CritterPtr): boolean {
     return user == dude_obj || in_party(user);
@@ -99,10 +99,15 @@ function is_player_side(user: CritterPtr): boolean {
 
 /**
  * The player's side heals with the party's best skill; any other critter with its own.
+ * @returns the critter credited with the treatment, whose level it uses, and that level
  */
 function treatment_skill(user: CritterPtr, skill: SKILL): [CritterPtr, number] {
-    if (is_player_side(user)) return get_party_skill_level(skill);
-    return [user, critter_skill_level(user, skill)];
+    if (!is_player_side(user)) return [user, critter_skill_level(user, skill)];
+    const best: [CritterPtr, number] = get_party_skill_level(skill); // SSL cannot index a call result
+    // The engine can leave the treatment to the player while a companion has the party's best level: credit the user
+    // only when its own level is the one used.
+    if (critter_skill_level(user, skill) >= best[1]) return [user, best[1]];
+    return best;
 }
 
 /**
@@ -143,17 +148,19 @@ function tell_failed(user: CritterPtr, healer: CritterPtr, target: CritterPtr): 
 /**
  * @returns true if the treatment was rolled, false if the skill gave no chance
  */
-function heal_disabilities(user: CritterPtr, target: CritterPtr, effective_skill: number, interactive: boolean): boolean {
+function heal_disabilities(
+    user: CritterPtr, healer: CritterPtr, target: CritterPtr, effective_skill: number, interactive: boolean,
+): boolean {
     const chance = effective_skill - doctor_min; // percentage
     ndebug("user " + user + ", target " + target + ", eff. doctor " + effective_skill);
     ndebug("chance " + chance + " eff. skill " + effective_skill + " min. doctor " + doctor_min);
     if (chance < 1) {
         // Rest and travel retry every party member at each heal: the refusal only answers an explicit treatment.
         if (interactive) {
-            if (user == dude_obj) {
+            if (healer == dude_obj) {
                 tell(user, mstr_skill(skill_msg_low_doctor));
             } else {
-                tell(user, sprintf(mymsg(msg_low_doctor_companion), obj_name(user)));
+                tell(user, sprintf(mymsg(msg_low_doctor_companion), obj_name(healer)));
             }
         }
         return false;
@@ -178,13 +185,13 @@ export function is_healthy(target: CritterPtr): boolean {
     }
 }
 
-function get_healed_hp(user: CritterPtr, target: CritterPtr, doctor_level: number, fa_level: number): number {
+function get_healed_hp(healer: CritterPtr, target: CritterPtr, doctor_level: number, fa_level: number): number {
     const mhp = missing_hp(target);
     let healed = 0;
     if (doctor_level > 100) doctor_level = 100;
     if (fa_level > 100) fa_level = 100;
     healed = (doctor_level / 100.0) * (fa_level / 100.0) * doctor_mult + random(-1, 1);
-    if (user == dude_obj) healed = healed + 2 * has_trait(TRAIT_PERK, dude_obj, PERK_healer);
+    if (healer == dude_obj) healed = healed + 2 * has_trait(TRAIT_PERK, dude_obj, PERK_healer);
     if (healed < 0) healed = 0;
     const healed_str = sprintf("%f", healed);
     ndebug("missing " + mhp + " doctor_level " + doctor_level + " fa_level " + fa_level + " healed " + healed_str
@@ -230,8 +237,8 @@ export function use_doctor(user: CritterPtr, target: CritterPtr, skill_bonus: nu
     const first_aid = treatment_skill(user, SKILL.FIRST_AID);
     const doctor_level = doctor[1];
     const fa_level = first_aid[1];
-    // Rest and travel use the party's best skill. Keep the treatment user for perk and XP rules.
-    const healer = interactive ? user : doctor[0];
+    // Credit and the Healer perk follow the Doctor level used; XP and time follow the user's side.
+    const healer = doctor[0];
     const effective_doctor = doctor_level + skill_bonus;
     let attempted = false;
 
@@ -257,11 +264,11 @@ export function use_doctor(user: CritterPtr, target: CritterPtr, skill_bonus: nu
     ndebug("user " + user + ", target " + target + ", eff. doctor " + effective_doctor);
     ndebug("critter state " + sprintf("%d", critter_state(target)));
 
-    if (is_disabled(target)) attempted = heal_disabilities(user, target, effective_doctor, interactive);
+    if (is_disabled(target)) attempted = heal_disabilities(user, healer, target, effective_doctor, interactive);
 
     if (missing_hp(target) > 0) {
         const name = obj_name(target);
-        const hp = get_healed_hp(user, target, effective_doctor, fa_level);
+        const hp = get_healed_hp(healer, target, effective_doctor, fa_level);
         ndebug("trying to heal " + name);
         attempted = true;
 
@@ -288,7 +295,7 @@ export function use_doctor(user: CritterPtr, target: CritterPtr, skill_bonus: nu
 export function use_first_aid(user: CritterPtr, target: CritterPtr, skill_bonus: number, interactive: boolean = true): boolean {
     const first_aid = treatment_skill(user, SKILL.FIRST_AID);
     const fa_level = first_aid[1];
-    const healer = interactive ? user : first_aid[0];
+    const healer = first_aid[0];
     const effective_fa = fa_level + skill_bonus;
     ndebug("fa level " + fa_level + ", skill bonus " + skill_bonus + ", effective " + effective_fa);
     ndebug("userfa " + user + " target " + target);
