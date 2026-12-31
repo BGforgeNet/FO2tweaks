@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-26-14:22+0000\n"
-"PO-Revision-Date: 2026-11-27 10:38+0000\n"
+"PO-Revision-Date: 2026-12-31 09:38+0000\n"
 "Last-Translator: tygyh <jonis9898@hotmail.com>\n"
 "Language-Team: none\n"
 "Language: sv\n"
@@ -43,18 +43,16 @@ msgid "That's beyond first aid."
 msgstr "Det går utöver första hjälpen."
 
 #: game/g_healing_revision.msg:14
-#, fuzzy
-#| msgid "%1% healed for %2% HP."
 msgid "%s heals %s for %d HP."
-msgstr "%1% läkte %2% HP."
+msgstr "%s läkte %s %d HP."
 
 #: game/g_healing_revision.msg:15
 msgid "%1% fails to heal %2%."
-msgstr ""
+msgstr "%1% lyckas inte läka %2%."
 
 #: game/g_healing_revision.msg:16
 msgid "%s isn't skilled enough to heal crippling injuries."
-msgstr ""
+msgstr "%s har inte tillräcklig kompetens för att behandla allvarliga skador."
 
 #: game/g_item_charges.msg:1
 msgid "The Super Tool Kit wears out."
