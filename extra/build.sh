@@ -12,6 +12,8 @@ cd "$script_dir/.."
 
 # Download tools
 ./extra/prepare.sh
+pnpm lint
+pnpm exec tsc --noEmit
 
 # Build all scripts
 ./extra/buildall.sh

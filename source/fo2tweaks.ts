@@ -25,7 +25,7 @@ import {
     // Functions
     active_hand,
     // Array helpers
-    array_append, array_push,
+    array_append,
     atoi,
     // Constants
     COMBAT,
@@ -33,18 +33,17 @@ import {
     CRITTER_IS_DEAD,
     critter_skill_level,
     DIALOG, FLOAT_MSG_WARNING,
-    get_array, get_game_mode, get_ini_section, get_ini_setting, get_ini_string,
+    get_game_mode, get_ini_section, get_ini_setting, get_ini_string,
     get_light_level, get_proto_data, get_weapon_ammo_pid, inven_ptr,
     INVEN_TYPE_LEFT_HAND, INVEN_TYPE_RIGHT_HAND, INVEN_TYPE_WORN, INVENTORY,
     is_in_array,
     it_type, item_type_ammo, item_type_armor, item_type_container, item_type_weapon,
-    len_array, list, map,
+    list, map,
     OBJ_TYPE_CRITTER, OBJ_TYPE_ITEM, OBJ_TYPE_SCENERY,
     party_member_list_critters,
     PROTO_WP_ANIM,
-    set_array, set_ini_setting, set_self,
+    set_ini_setting, set_self,
     string_split_ints,
-    temp_array_map,
     WPN_ANIM_BIG_GUN, WPN_ANIM_MINIGUN, WPN_ANIM_PISTOL, WPN_ANIM_RIFLE,
     WPN_ANIM_ROCKET_LAUNCHER, WPN_ANIM_SMG,
 } from "folib/sfall";
@@ -262,9 +261,9 @@ export function mode_started(mode_to_check: number, old_mode: number, new_mode: 
 export function get_active_weapon(attacker: CritterPtr): ItemPtr {
     let item: ItemPtr;
     if (attacker == dude_obj && active_hand() == LEFT_HAND) {
-        item = critter_inven_obj2(attacker, INVEN_TYPE_LEFT_HAND) as ItemPtr;
+        item = critter_inven_obj2(attacker, INVEN_TYPE_LEFT_HAND);
     } else {
-        item = critter_inven_obj2(attacker, INVEN_TYPE_RIGHT_HAND) as ItemPtr;
+        item = critter_inven_obj2(attacker, INVEN_TYPE_RIGHT_HAND);
     }
     if (item && is_weapon(item)) return item;
     return 0 as ItemPtr;
@@ -277,9 +276,9 @@ export function get_active_weapon(attacker: CritterPtr): ItemPtr {
 export function get_dude_inactive_weapon(): ItemPtr {
     let item: ItemPtr;
     if (active_hand() == LEFT_HAND) {
-        item = critter_inven_obj2(dude_obj, INVEN_TYPE_RIGHT_HAND) as ItemPtr;
+        item = critter_inven_obj2(dude_obj, INVEN_TYPE_RIGHT_HAND);
     } else {
-        item = critter_inven_obj2(dude_obj, INVEN_TYPE_LEFT_HAND) as ItemPtr;
+        item = critter_inven_obj2(dude_obj, INVEN_TYPE_LEFT_HAND);
     }
     if (item && is_weapon(item)) return item;
     return 0 as ItemPtr;
