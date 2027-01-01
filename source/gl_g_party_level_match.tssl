@@ -52,7 +52,8 @@ function levelup() {
         ndebug("step = " + step);
         let cur_stage = get_npc_level(pid);
         ndebug("cur_stage = " + cur_stage);
-        const expected_stage = floor2((pc_level - min_level) / step);
+        // Division truncates toward zero when the player is below the minimum level.
+        const expected_stage = floor2(((pc_level - min_level) | 0) / (step | 0));
         ndebug("expected_stage = " + expected_stage);
 
         while (cur_stage < (expected_stage + 1)) { // min_level corresponds to stage 0

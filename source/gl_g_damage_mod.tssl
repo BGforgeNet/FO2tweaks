@@ -252,8 +252,9 @@ function fix_ammo_stats(pids: SfallList<number>) {
         mult = 100 + dr_mod;
 
         const cd = gcd(divisor, mult);
-        divisor = divisor / cd;
-        mult = mult / cd;
+        // The damage ratio is stored as two integers.
+        divisor = (divisor | 0) / (cd | 0);
+        mult = (mult | 0) / (cd | 0);
 
         set_proto_data(pid, PROTO_AM_DMG_MULT, mult);
         set_proto_data(pid, PROTO_AM_DMG_DIV, divisor);
