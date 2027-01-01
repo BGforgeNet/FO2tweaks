@@ -167,8 +167,8 @@ importers:
   .:
     dependencies:
       folib:
-        specifier: ^0.6.0
-        version: 0.6.0(eslint-plugin-unused-imports@4.4.1(@typescript-eslint/eslint-plugin@8.77.0(@typescript-eslint/parser@8.77.0(eslint@10.17.0)(typescript@6.0.3))(eslint@10.17.0)(typescript@6.0.3))(eslint@10.17.0))(eslint@10.17.0)(typescript-eslint@8.77.0(eslint@10.17.0)(typescript@6.0.3))
+        specifier: ^0.7.0
+        version: 0.7.0(eslint-plugin-unused-imports@4.4.1(@typescript-eslint/eslint-plugin@8.77.0(@typescript-eslint/parser@8.77.0(eslint@10.17.0)(typescript@6.0.3))(eslint@10.17.0)(typescript@6.0.3))(eslint@10.17.0))(eslint@10.17.0)(typescript-eslint@8.77.0(eslint@10.17.0)(typescript@6.0.3))
     devDependencies:
       '@bgforge/tssl':
         specifier: 0.6.0
@@ -640,8 +640,8 @@ packages:
   flatted@3.4.4:
     resolution: {integrity: sha512-5+ybhBZANEJxaH3X5evAFatUxLfEHSr7n6kYJ+1Qd0mUqr4eu9gIf6GDbWHf8RJijHrjjO8G+la14SlL2SeS1Q==}
 
-  folib@0.6.0:
-    resolution: {integrity: sha512-lRkYfeGYGW0B5A56LcAvMWHs+rC8ockJ9v19xohxk6LZzGfjiCn3TLjUCOiNArKDK2xyJMgBaIjlnnnyUQvMUw==}
+  folib@0.7.0:
+    resolution: {integrity: sha512-YJ45koPp8TrZFk/zV2sSCB6AwEbzFe1b3IqG7+3SB5FZ4jM8dX3lREooBbwkJg4XuuaqGD7QIYjqgxuVG3b0LQ==}
     peerDependencies:
       eslint: ^9.0.0 || ^10.0.0
       eslint-plugin-unused-imports: ^4.0.0
@@ -1253,7 +1253,7 @@ snapshots:
 
   flatted@3.4.4: {}
 
-  folib@0.6.0(eslint-plugin-unused-imports@4.4.1(@typescript-eslint/eslint-plugin@8.77.0(@typescript-eslint/parser@8.77.0(eslint@10.17.0)(typescript@6.0.3))(eslint@10.17.0)(typescript@6.0.3))(eslint@10.17.0))(eslint@10.17.0)(typescript-eslint@8.77.0(eslint@10.17.0)(typescript@6.0.3)):
+  folib@0.7.0(eslint-plugin-unused-imports@4.4.1(@typescript-eslint/eslint-plugin@8.77.0(@typescript-eslint/parser@8.77.0(eslint@10.17.0)(typescript@6.0.3))(eslint@10.17.0)(typescript@6.0.3))(eslint@10.17.0))(eslint@10.17.0)(typescript-eslint@8.77.0(eslint@10.17.0)(typescript@6.0.3)):
     optionalDependencies:
       eslint: 10.17.0
       eslint-plugin-unused-imports: 4.4.1(@typescript-eslint/eslint-plugin@8.77.0(@typescript-eslint/parser@8.77.0(eslint@10.17.0)(typescript@6.0.3))(eslint@10.17.0)(typescript@6.0.3))(eslint@10.17.0)

@@ -14,6 +14,6 @@
     "typescript-eslint": "^8.77.0"
   },
   "dependencies": {
-    "folib": "^0.6.0"
+    "folib": "^0.7.0"
   }
 }
