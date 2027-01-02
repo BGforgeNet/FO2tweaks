@@ -304,7 +304,7 @@ function get_critical_type(attacker: CritterPtr, target: CritterPtr, check_snipe
     let crit = false;
 
     // Sniper check
-    if (check_sniper && has_trait(TRAIT_PERK, attacker, PERK_sniper)) {
+    if (check_sniper && attacker == dude_obj && has_trait(TRAIT_PERK, attacker, PERK_sniper)) {
         const luck = get_critter_stat(attacker, STAT.lu);
         rnd = random(1, 10);
         if (rnd <= luck) crit = true;
@@ -381,10 +381,7 @@ function get_total_damage(
     if (bullets_number > 1) {
         for (let i = 2; i <= bullets_number; i++) {
             // Sniper applies to every 3rd bullet in a burst
-            let check_sniper = false;
-            if (((i - 1) % 3) == 0) {
-                check_sniper = true;
-            }
+            const check_sniper = ((i - 1) % 3) == 0;
 
             critical_type = get_critical_type(attacker, target, check_sniper);
             const crit_mult = critical_type[0];
