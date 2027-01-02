@@ -26,6 +26,8 @@ const SCRIPT_REALNAME = "gl_g_unlimited_party";
 const set_unlimited_party = "unlimited_party";
 const sec_unlimited_party = "unlimited_party";
 const set_unlimited_party_npc_pids = "npc_pids";
+// Charisma goes from 1 to 10, so more steps than this can't be undone cleanly.
+const max_boost = 9;
 
 let party_members: SfallList<CritterPtr>;
 let potential_party_member_pids: SfallList<number>;
@@ -68,20 +70,21 @@ function allow_join(cri: CritterPtr) {
     // boost charisma
     dude_cha = dude_charisma();
     ndebug("dude charisma is " + dude_cha);
-    if (dude_cha < 2) {
+    // A chem crash can push the underlying value below 1 while dude_charisma() still returns 1, so one step may not be enough.
+    while (dude_charisma() < 2 && boosted < max_boost) {
         // set_critter_stat doesn't set stats, it applies a mod
         set_critter_stat(dude_obj, STAT.ch, 1);
-        ndebug("boosted charisma from 1 to 2");
-        boosted = 1;
+        boosted = boosted + 1;
     }
+    if (boosted) ndebug("boosted charisma by " + boosted + ", now " + dude_charisma());
 }
 
 function reset_state() {
     ndebug("dropped is " + dropped + ", boosted is " + boosted);
     if (boosted) {
         // set_critter_stat doesn't set stats, it applies a mod
-        set_critter_stat(dude_obj, STAT.ch, -1);
-        ndebug("reset charisma to 1");
+        set_critter_stat(dude_obj, STAT.ch, -boosted);
+        ndebug("removed the charisma boost of " + boosted);
         boosted = 0;
     }
     if (dropped) {
